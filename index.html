@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta property="og:title" content="🌅 2027 새해 일출 · 온라인 소원터">
+<meta property="og:description" content="정동진·호미곶·성산일출봉·겨울 산사에서 새해 첫 해를 보며 소원 풍등을 띄워 보세요.">
+<title>2027 새해 일출 · 온라인 소원터</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=Nanum+Pen+Script&display=swap">
+<style>
+/*
+ * Visual Concept Exploration (own-look):
+ * 1. 새벽 6시 겨울 동해 수평선 위 붉은 여명과 파도 (깊은 남청색 하늘에서 주황·금빛으로 번지는 일출, 물결 빛반사)
+ * 2. 고즈넉한 겨울 산사의 처마 끝 범종과 주황빛 연등 (먹빛 밤하늘, 처마 실루엣, 따뜻한 촛불)
+ * 3. 한지 소원 부적과 붉은 인주 도장 (미색 한지, 먹글씨, 붉은 낙관)
+ * -> 선택: 1번과 2번을 결합한 '새벽 여명 속 소원이 떠오르는 명소 하늘 캔버스'.
+ *    화면 전체가 명소별(정동진·호미곶·성산일출봉·겨울 산사) 새벽 하늘과 바다/산 실루엣이 되고,
+ *    해가 떠오를수록 배경 그라데이션이 밤에서 황금빛 아침으로 물든다.
+ */
+
+:root {
+  --sky-top: #091124;
+  --sky-mid: #1a2749;
+  --sky-horizon: #3d3559;
+  --sun-glow: rgba(255, 138, 61, 0.0);
+  --water-top: #0a1730;
+  --water-bot: #050b18;
+  --accent: #ffb347;
+  --accent-strong: #ff7b3a;
+  --gold: #ffd86b;
+  --text: #f8f6f0;
+  --text-muted: rgba(248, 246, 240, 0.72);
+  --glass: rgba(12, 18, 34, 0.56);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --font-display: 'Hahmlet', serif;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-hand: 'Nanum Pen Script', 'Nanum Pen', 'Hahmlet', serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--sky-top);
+  color: var(--text);
+  font-family: var(--font-body);
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 하늘 & 풍경 캔버스 */
+.sky-stage {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 48%, var(--sky-horizon) 76%, var(--water-top) 76.2%, var(--water-bot) 100%);
+  transition: background 0.8s ease;
+  z-index: 0;
+}
+
+.stars {
+  position: absolute;
+  inset: 0 0 28% 0;
+  pointer-events: none;
+  transition: opacity 1s ease;
+}
+
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff8e7;
+  animation: twinkle var(--dur, 3s) infinite ease-in-out;
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.9); }
+  50% { opacity: 0.95; transform: scale(1.2); }
+}
+
+.sun-wrap {
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  width: 180px;
+  height: 180px;
+  transform: translate(-50%, 60%);
+  transition: transform 0.25s linear;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.sun-halo {
+  position: absolute;
+  inset: -45px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 107, 0.55) 0%, rgba(255, 115, 56, 0.22) 45%, rgba(255, 115, 56, 0) 72%);
+  filter: blur(8px);
+}
+
+.sun-disc {
+  position: absolute;
+  inset: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #fff6d6 0%, #ffc45c 45%, #ff7338 100%);
+  box-shadow: 0 0 42px rgba(255, 154, 68, 0.8);
+}
+
+.water-shimmer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 24%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.shimmer-beam {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 150px;
+  height: 100%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(255, 190, 100, 0.48) 0%, rgba(255, 140, 70, 0.08) 75%, transparent 100%);
+  clip-path: polygon(34% 0%, 66% 0%, 92% 100%, 8% 100%);
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.scenery-svg {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20%;
+  width: 100%;
+  height: 32%;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 떠다니는 소원 풍등/연등 레이어 */
+.lantern-layer {
+  position: absolute;
+  inset: 118px 0 148px 0;
+  overflow: hidden;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.lantern {
+  position: absolute;
+  pointer-events: auto;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: floatSlow var(--float-dur, 7s) ease-in-out infinite;
+  transition: transform 0.2s ease;
+  padding: 6px;
+}
+
+.lantern:active {
+  transform: scale(0.94);
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) rotate(1.5deg); }
+}
+
+.lantern.rising {
+  animation: riseUp 2.6s cubic-bezier(0.22, 0.85, 0.35, 1) forwards;
+}
+
+@keyframes riseUp {
+  0% { transform: translateY(180px) scale(0.7); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translateY(0px) scale(1); opacity: 1; }
+}
+
+.lantern-body {
+  position: relative;
+  width: 54px;
+  height: 66px;
+  border-radius: 22px 22px 14px 14px;
+  background: radial-gradient(circle at 50% 62%, #fff5cc 0%, #ffb454 55%, #e45e27 100%);
+  box-shadow: 0 0 22px rgba(255, 165, 75, 0.65), inset 0 -6px 12px rgba(255, 248, 210, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 5px;
+  text-align: center;
+  border: 1px solid rgba(255, 236, 179, 0.45);
+}
+
+.lantern.gold .lantern-body {
+  width: 62px;
+  height: 74px;
+  background: radial-gradient(circle at 50% 58%, #ffffff 0%, #ffe680 42%, #f59e0b 100%);
+  box-shadow: 0 0 30px rgba(255, 216, 107, 0.9), inset 0 -6px 14px rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #fff3b0;
+}
+
+.lantern-text {
+  font-family: var(--font-hand);
+  font-size: 13px;
+  line-height: 1.1;
+  color: #4a1c08;
+  font-weight: 700;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+}
+
+.lantern-tail {
+  width: 14px;
+  height: 5px;
+  background: #6b2c12;
+  border-radius: 0 0 4px 4px;
+}
+
+.lantern-meta {
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(255, 248, 232, 0.9);
+  background: rgba(10, 15, 28, 0.52);
+  padding: 2px 7px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+  white-space: nowrap;
+}
+
+/* 상단 바 */
+.topbar {
+  position: relative;
+  z-index: 10;
+  padding: max(14px, env(safe-area-inset-top)) 16px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.title-block h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.title-block .subtitle {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff9d42;
+  box-shadow: 0 0 8px #ff9d42;
+}
+
+/* 명소 선택 칩 */
+.spot-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.spot-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.spot-tab {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s ease;
+}
+
+.spot-tab.active {
+  background: linear-gradient(135deg, #ffb347, #ff7b3a);
+  color: #1c0f06;
+  border-color: transparent;
+  box-shadow: 0 4px 14px rgba(255, 138, 61, 0.38);
+}
+
+/* 일출 컨트롤 바 */
+.sunrise-bar {
+  position: relative;
+  z-index: 10;
+  margin: auto 16px 10px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sunrise-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 13px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 196, 92, 0.2);
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sunrise-btn:active {
+  transform: scale(0.96);
+}
+
+.sunrise-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: #ffb347;
+  height: 6px;
+}
+
+.sunrise-pct {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  min-width: 44px;
+  text-align: right;
+}
+
+/* 하단 액션 도크 */
+.dock {
+  position: relative;
+  z-index: 10;
+  padding: 6px 16px max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.primary-wish-btn {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 16px;
+  border: none;
+  background: linear-gradient(135deg, #ffd166 0%, #ff8c42 100%);
+  color: #241104;
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(255, 140, 66, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.primary-wish-btn:active {
+  transform: scale(0.98);
+}
+
+.sub-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.sub-btn {
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 13px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.sub-btn:active {
+  transform: scale(0.97);
+}
+
+.sub-btn.donate {
+  border-color: rgba(255, 216, 107, 0.42);
+  color: var(--gold);
+}
+
+/* 바텀 시트 / 모달 */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 9, 18, 0.72);
+  backdrop-filter: blur(6px);
+  z-index: 30;
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 85vh;
+  overflow-y: auto;
+  background: #131b2e;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 24px 24px 0 0;
+  padding: 20px 20px max(24px, env(safe-area-inset-bottom));
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.55);
+  animation: slideUp 0.22s ease-out;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(30px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 19px;
+}
+
+.close-btn {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--glass-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.field input, .field textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+
+.field textarea {
+  min-height: 88px;
+  resize: none;
+}
+
+.tier-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tier-card {
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tier-card.selected {
+  border-color: var(--gold);
+  background: rgba(255, 216, 107, 0.12);
+}
+
+.tier-card .t-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.tier-card .t-desc {
+  margin-top: 3px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fortune-box {
+  padding: 18px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(255, 216, 107, 0.14), rgba(255, 123, 58, 0.1));
+  border: 1px solid rgba(255, 216, 107, 0.32);
+  text-align: center;
+}
+
+.fortune-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #241104;
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.fortune-quote {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.5;
+  margin: 6px 0 12px;
+}
+
+.fortune-detail {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.donate-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.donate-row {
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 216, 107, 0.28);
+  background: rgba(255, 216, 107, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.donate-row strong {
+  display: block;
+  font-size: 15px;
+  color: var(--gold);
+}
+
+.donate-row span {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.donate-action {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: none;
+  background: var(--gold);
+  color: #241104;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.notice-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  top: max(76px, env(safe-area-inset-top));
+  transform: translateX(-50%) translateY(-10px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(18, 24, 40, 0.92);
+  border: 1px solid rgba(255, 216, 107, 0.45);
+  color: #fff6dc;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.25s ease;
+  z-index: 50;
+  white-space: nowrap;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (min-width: 768px) {
+  .app {
+    max-width: 680px;
+    margin: 0 auto;
+    border-left: 1px solid rgba(255,255,255,0.08);
+    border-right: 1px solid rgba(255,255,255,0.08);
+  }
+  .sheet {
+    border-radius: 24px;
+    margin-bottom: 24px;
+  }
+  .modal-backdrop {
+    align-items: center;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sky-stage" id="skyStage"></div>
+  <div class="stars" id="stars"></div>
+
+  <div class="sun-wrap" id="sunWrap">
+    <div class="sun-halo"></div>
+    <div class="sun-disc"></div>
+  </div>
+
+  <div class="water-shimmer">
+    <div class="shimmer-beam" id="shimmerBeam"></div>
+  </div>
+
+  <svg class="scenery-svg" id="scenerySvg" viewBox="0 0 400 140" preserveAspectRatio="none"></svg>
+
+  <div class="lantern-layer" id="lanternLayer"></div>
+
+  <header class="topbar">
+    <div class="header-row">
+      <div class="title-block">
+        <h1 id="spotTitle">🌅 정동진 해돋이</h1>
+        <div class="subtitle" id="spotSubtitle">2027 첫 해를 기다리며 소원을 띄워요</div>
+      </div>
+      <div class="live-pill">
+        <span class="live-dot"></span>
+        <span id="wishCountLabel">소원 12개</span>
+      </div>
+    </div>
+    <div class="spot-tabs" id="spotTabs"></div>
+  </header>
+
+  <div class="sunrise-bar">
+    <button class="sunrise-btn" id="sunriseAutoBtn">☀️ 해 띄우기</button>
+    <input type="range" class="sunrise-slider" id="sunriseSlider" min="0" max="100" value="28" aria-label="일출 진행도">
+    <span class="sunrise-pct" id="sunrisePct">07:12</span>
+  </div>
+
+  <footer class="dock">
+    <button class="primary-wish-btn" id="openWishBtn">🏮 내 소원 풍등 띄우기</button>
+    <div class="sub-actions" style="grid-template-columns: repeat(4, 1fr);">
+      <button class="sub-btn" id="openFortuneBtn">🎋 운세</button>
+      <button class="sub-btn" id="bellBtn">🔔 <span id="bellLabel">소리</span></button>
+      <button class="sub-btn" id="shareBtn">📤 공유</button>
+      <button class="sub-btn donate" id="openDonateBtn">💛 복채</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 소원 작성 시트 -->
+<div class="modal-backdrop" id="wishModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>🏮 새해 소원 띄우기</h2>
+      <button class="close-btn" data-close="wishModal">✕</button>
+    </div>
+    <div class="field">
+      <label for="nickInput">이름 또는 별명</label>
+      <input id="nickInput" maxlength="12" placeholder="예: 청주 행운이">
+    </div>
+    <div class="field">
+      <label for="wishInput">2027년 꼭 이루고 싶은 소원 (45자 이내)</label>
+      <textarea id="wishInput" maxlength="45" placeholder="예: 가족 모두 건강하고 올해 하는 일마다 술술 풀리게 해주세요!"></textarea>
+    </div>
+    <div class="tier-grid">
+      <button type="button" class="tier-card selected" data-tier="normal">
+        <div class="t-title">🏮 일반 소원등</div>
+        <div class="t-desc">100% 무료 · 하늘에 띄우기</div>
+      </button>
+      <button type="button" class="tier-card" data-tier="gold">
+        <div class="t-title">✨ 황금 소원등</div>
+        <div class="t-desc">자율 복채/후원 · 크게 빛남</div>
+      </button>
+    </div>
+    <button class="primary-wish-btn" id="submitWishBtn">하늘로 소원 날리기</button>
+  </div>
+</div>
+
+<!-- 소원 상세 보기 시트 -->
+<div class="modal-backdrop" id="detailModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="detailAuthor">소원등</h2>
+      <button class="close-btn" data-close="detailModal">✕</button>
+    </div>
+    <div class="fortune-box" style="margin-bottom:14px;">
+      <div class="fortune-badge" id="detailSpotBadge">정동진</div>
+      <div class="fortune-quote" id="detailWishText"></div>
+      <div class="fortune-detail" id="detailPrayInfo"></div>
+    </div>
+    <button class="primary-wish-btn" id="prayTogetherBtn">🙏 이 소원 함께 빌어주기</button>
+  </div>
+</div>
+
+<!-- 새해 운세 시트 -->
+<div class="modal-backdrop" id="fortuneModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>🎋 2027 새해 첫 운세</h2>
+      <button class="close-btn" data-close="fortuneModal">✕</button>
+    </div>
+    <div class="fortune-box">
+      <div class="fortune-badge" id="fortuneGrade">대길 · 새벽빛</div>
+      <div class="fortune-quote" id="fortuneQuote"></div>
+      <div class="fortune-detail" id="fortuneDetail"></div>
+    </div>
+    <div style="height:12px;"></div>
+    <button class="primary-wish-btn" id="redrawFortuneBtn">🎋 운세 다시 뽑기</button>
+  </div>
+</div>
+
+<!-- 복채 / 후원 시트 -->
+<div class="modal-backdrop" id="donateModal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2>💛 복채 · 새해 나눔 후원</h2>
+      <button class="close-btn" data-close="donateModal">✕</button>
+    </div>
+    <div class="donate-options">
+      <div class="donate-row">
+        <div>
+          <strong>☕ 따뜻한 1,000원 복채</strong>
+          <span>서버 유지비 &amp; 소원터 운영 응원</span>
+        </div>
+        <button class="donate-action" data-amt="1,000원">송금 연결</button>
+      </div>
+      <div class="donate-row">
+        <div>
+          <strong>✨ 3,000원 황금 등불 후원</strong>
+          <span>황금 소원등 점등 + 연말 나눔 보태기</span>
+        </div>
+        <button class="donate-action" data-amt="3,000원">송금 연결</button>
+      </div>
+      <div class="donate-row">
+        <div>
+          <strong>🌅 10,000원 큰 정성</strong>
+          <span>운영비 제외 수익 일부 연초 기부</span>
+        </div>
+        <button class="donate-action" data-amt="10,000원">송금 연결</button>
+      </div>
+    </div>
+    <div class="notice-box">
+      ※ 시제품 안내: 실제 웹 배포 시 이 버튼에 사장님의 <strong>토스 익명 송금 링크</strong> 또는 <strong>카카오페이 송금 링크</strong>를 바로 연결하면 카드 심사 없이 0원으로 후원을 받을 수 있습니다.
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SPOTS = [
+  {
+    id: 'jeongdongjin',
+    name: '🌅 정동진',
+    title: '🌅 정동진 해돋이',
+    subtitle: '소나무와 기차길 너머 동해 첫 일출',
+    soundLabel: '파도 소리',
+    svg: `
+      <path d="M0,125 Q70,114 140,122 T290,118 T400,124 L400,140 L0,140 Z" fill="#071022"/>
+      <path d="M0,104 L42,92 L78,108 L112,118 L0,125 Z" fill="#0c1324"/>
+      <path d="M22,95 L28,72 L34,95 Z M36,97 L43,66 L50,97 Z" fill="#080e1c"/>
+      <rect x="0" y="114" width="400" height="3" fill="rgba(255,255,255,0.12)"/>
+    `
+  },
+  {
+    id: 'homigot',
+    name: '🖐️ 호미곶',
+    title: '🖐️ 포항 호미곶',
+    subtitle: '바다 위 상생의 손 사이로 떠오르는 해',
+    soundLabel: '갈매기·파도',
+    svg: `
+      <path d="M0,124 Q100,117 200,123 T400,121 L400,140 L0,140 Z" fill="#081226"/>
+      <g fill="#0c1528">
+        <rect x="188" y="96" width="24" height="28" rx="4"/>
+        <rect x="184" y="72" width="5" height="26" rx="2.5"/>
+        <rect x="191" y="64" width="5" height="34" rx="2.5"/>
+        <rect x="198" y="61" width="5" height="37" rx="2.5"/>
+        <rect x="205" y="65" width="5" height="33" rx="2.5"/>
+        <rect x="211" y="76" width="5" height="22" rx="2.5" transform="rotate(16 213 88)"/>
+      </g>
+    `
+  },
+  {
+    id: 'seongsan',
+    name: '🌋 성산일출봉',
+    title: '🌋 제주 성산일출봉',
+    subtitle: '푸른 남해 분화구 위로 솟는 새해 태양',
+    soundLabel: '제주 바람',
+    svg: `
+      <path d="M0,124 L65,120 L110,96 L142,84 L168,89 L196,79 L235,84 L285,114 L340,120 L400,124 L400,140 L0,140 Z" fill="#0a1624"/>
+      <path d="M110,96 L142,84 L168,89 L196,79 L235,84 L212,102 L150,104 Z" fill="#122133" opacity="0.7"/>
+    `
+  },
+  {
+    id: 'temple',
+    name: '🏯 겨울 산사',
+    title: '🏯 해돋이 겨울 산사',
+    subtitle: '새벽 범종 소리와 함께 밝히는 소원 연등',
+    soundLabel: '범종 울리기',
+    svg: `
+      <path d="M0,120 Q90,94 190,112 T400,106 L400,140 L0,140 Z" fill="#0e101c"/>
+      <path d="M24,62 Q120,76 215,58 L205,74 Q120,88 34,74 Z" fill="#090a12"/>
+      <rect x="64" y="74" width="12" height="54" fill="#090a12"/>
+      <rect x="164" y="74" width="12" height="54" fill="#090a12"/>
+      <ellipse cx="120" cy="96" rx="14" ry="18" fill="#1b1c2a" stroke="#ffb347" stroke-opacity="0.35"/>
+      <path d="M265,116 L295,88 L335,88 L365,116 Z" fill="#090a12"/>
+    `
+  }
+];
+
+const SEED_WISHES = [
+  { id: 's1', spot: 'jeongdongjin', author: '서울 민지', text: '부모님 올해 병원 갈 일 없이 건강만 하시길!', tier: 'gold', prays: 42, x: 18, y: 14 },
+  { id: 's2', spot: 'jeongdongjin', author: '청주 이안', text: '하는 일 다 술술 풀리고 가족 웃음 가득한 한 해', tier: 'gold', prays: 68, x: 56, y: 26 },
+  { id: 's3', spot: 'jeongdongjin', author: '부산 준호', text: '이직 준비 꼭 붙어서 봄엔 웃으면서 출근하자', tier: 'normal', prays: 19, x: 76, y: 12 },
+  { id: 's4', spot: 'homigot', author: '포항 수진', text: '내 작은 가게 손님들로 북적이게 해주세요', tier: 'gold', prays: 31, x: 26, y: 20 },
+  { id: 's5', spot: 'homigot', author: '대전 현우', text: '빚 싹 털고 통장 잔고 두둑해지는 2027년!', tier: 'normal', prays: 54, x: 66, y: 18 },
+  { id: 's6', spot: 'seongsan', author: '제주 하은', text: '우리 아기 첫 돌 무탈하고 건강하게 자라길', tier: 'gold', prays: 47, x: 22, y: 18 },
+  { id: 's7', spot: 'seongsan', author: '인천 태민', text: '올해는 꼭 마음 맞는 좋은 인연 만나게 해주세요', tier: 'normal', prays: 23, x: 68, y: 28 },
+  { id: 's8', spot: 'temple', author: '수원 영희', text: '마음 평온하고 나쁜 일은 비켜가는 한 해 되길', tier: 'gold', prays: 39, x: 32, y: 16 },
+  { id: 's9', spot: 'temple', author: '광주 성민', text: '자격증 시험 한 번에 합격해서 효도하자!', tier: 'normal', prays: 27, x: 70, y: 22 }
+];
+
+const FORTUNES = [
+  { grade: '대길 · 동녘의 첫 빛', quote: '망설이던 일에 먼저 불이 켜지는 해입니다.', detail: '연초에 작게 시작한 시도가 봄을 지나며 크게 열매를 맺습니다. 조급함을 내려놓고 리듬을 지키면 재물운이 자연스레 따라옵니다.' },
+  { grade: '상길 · 순풍에 돛', quote: '귀인의 한마디가 막힌 길을 열어 줍니다.', detail: '혼자 끙끙대던 문제를 주변과 나누면 의외의 해법이 나옵니다. 올해는 꾸준함이 가장 큰 무기입니다.' },
+  { grade: '중길 · 단단한 뿌리', quote: '묵묵히 쌓은 시간이 큰 복으로 돌아옵니다.', detail: '눈에 띄는 요행보다 탄탄한 기본이 빛을 발하는 한 해입니다. 건강과 수면을 챙길수록 판단력이 맑아집니다.' },
+  { grade: '길 · 뜻밖의 행운', quote: '오랜 기다림 끝에 반가운 소식이 당도합니다.', detail: '작은 기회는 빠르게 잡되 무리한 욕심만 피하면 1년 내내 안정적인 상승세를 타게 됩니다.' }
+];
+
+const KEY_SPOT = 'sunrise_wish_spot';
+const KEY_MY_WISHES = 'sunrise_wish_mine';
+const KEY_PRAYS = 'sunrise_wish_prays';
+const KEY_FORTUNE = 'sunrise_wish_fortune';
+
+let currentSpot = localStorage.getItem(KEY_SPOT) || 'jeongdongjin';
+let myWishes = JSON.parse(localStorage.getItem(KEY_MY_WISHES) || '[]');
+let prayMap = JSON.parse(localStorage.getItem(KEY_PRAYS) || '{}');
+let selectedTier = 'normal';
+let sunriseVal = 28;
+let sunriseTimer = null;
+let activeWishId = null;
+
+const skyStage = document.getElementById('skyStage');
+const starsEl = document.getElementById('stars');
+const sunWrap = document.getElementById('sunWrap');
+const shimmerBeam = document.getElementById('shimmerBeam');
+const scenerySvg = document.getElementById('scenerySvg');
+const lanternLayer = document.getElementById('lanternLayer');
+const spotTabs = document.getElementById('spotTabs');
+const sunriseSlider = document.getElementById('sunriseSlider');
+const sunrisePct = document.getElementById('sunrisePct');
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+function initStars() {
+  for (let i = 0; i < 42; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = (Math.random() * 2 + 1).toFixed(1);
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = (Math.random() * 100).toFixed(1) + '%';
+    s.style.top = (Math.random() * 92).toFixed(1) + '%';
+    s.style.setProperty('--dur', (2 + Math.random() * 3).toFixed(1) + 's');
+    starsEl.appendChild(s);
+  }
+}
+
+function lerpColor(a, b, t) {
+  const pa = a.match(/\w\w/g).map(x => parseInt(x, 16));
+  const pb = b.match(/\w\w/g).map(x => parseInt(x, 16));
+  const r = Math.round(pa[0] + (pb[0] - pa[0]) * t);
+  const g = Math.round(pa[1] + (pb[1] - pa[1]) * t);
+  const bl = Math.round(pa[2] + (pb[2] - pa[2]) * t);
+  return `rgb(${r}, ${g}, ${bl})`;
+}
+
+function renderSunrise(val) {
+  sunriseVal = Number(val);
+  const t = sunriseVal / 100;
+  const top = lerpColor('091124', '2c5f9e', t);
+  const mid = lerpColor('1a2749', 'e28468', t);
+  const hor = lerpColor('3d3559', 'ffd27d', t);
+  const wTop = lerpColor('0a1730', '30527a', t);
+  const wBot = lerpColor('050b18', '152845', t);
+  skyStage.style.background = `linear-gradient(180deg, ${top} 0%, ${mid} 48%, ${hor} 76%, ${wTop} 76.2%, ${wBot} 100%)`;
+
+  starsEl.style.opacity = Math.max(0, 1 - t * 1.45).toFixed(2);
+  const yOffset = 68 - t * 125;
+  sunWrap.style.transform = `translate(-50%, ${yOffset}%)`;
+  shimmerBeam.style.opacity = Math.max(0, (t - 0.18) * 1.1).toFixed(2);
+
+  const mins = Math.round(415 + t * 50); // 06:55 ~ 07:45
+  const hh = String(Math.floor(mins / 60)).padStart(2, '0');
+  const mm = String(mins % 60).padStart(2, '0');
+  sunrisePct.textContent = `${hh}:${mm}`;
+  sunriseSlider.value = sunriseVal;
+}
+
+function renderSpots() {
+  spotTabs.innerHTML = '';
+  SPOTS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'spot-tab' + (s.id === currentSpot ? ' active' : '');
+    btn.textContent = s.name;
+    btn.onclick = () => {
+      currentSpot = s.id;
+      localStorage.setItem(KEY_SPOT, currentSpot);
+      renderSpots();
+      renderScene();
+      renderLanterns();
+    };
+    spotTabs.appendChild(btn);
+  });
+}
+
+function renderScene() {
+  const s = SPOTS.find(x => x.id === currentSpot) || SPOTS[0];
+  document.getElementById('spotTitle').textContent = s.title;
+  document.getElementById('spotSubtitle').textContent = s.subtitle;
+  document.getElementById('bellLabel').textContent = s.soundLabel;
+  scenerySvg.innerHTML = s.svg;
+}
+
+function allWishesForSpot() {
+  const all = [...SEED_WISHES, ...myWishes].filter(w => w.spot === currentSpot);
+  return all;
+}
+
+function renderLanterns(newId) {
+  const wishes = allWishesForSpot();
+  document.getElementById('wishCountLabel').textContent = `소원 ${wishes.length}개`;
+  lanternLayer.innerHTML = '';
+  wishes.forEach((w, idx) => {
+    const el = document.createElement('div');
+    el.className = 'lantern' + (w.tier === 'gold' ? ' gold' : '') + (w.id === newId ? ' rising' : '');
+    const left = w.x ?? (14 + ((idx * 27) % 68));
+    const top = w.y ?? (10 + ((idx * 19) % 44));
+    el.style.left = left + '%';
+    el.style.top = top + '%';
+    el.style.setProperty('--float-dur', (5.5 + (idx % 4) * 1.1) + 's');
+
+    const totalPrays = (w.prays || 0) + (prayMap[w.id] ? 1 : 0);
+    el.innerHTML = `
+      <div class="lantern-body"><div class="lantern-text">${escapeHtml(w.text)}</div></div>
+      <div class="lantern-tail"></div>
+      <div class="lantern-meta">${escapeHtml(w.author)} · 🙏 ${totalPrays}</div>
+    `;
+    el.onclick = () => openDetail(w.id);
+    lanternLayer.appendChild(el);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('[data-close]').forEach(btn => {
+  btn.onclick = () => closeModal(btn.dataset.close);
+});
+
+document.querySelectorAll('.modal-backdrop').forEach(bd => {
+  bd.onclick = e => { if (e.target === bd) bd.classList.remove('open'); };
+});
+
+document.getElementById('sunriseSlider').oninput = e => {
+  clearInterval(sunriseTimer);
+  renderSunrise(e.target.value);
+};
+
+document.getElementById('sunriseAutoBtn').onclick = () => {
+  clearInterval(sunriseTimer);
+  if (sunriseVal >= 95) sunriseVal = 10;
+  sunriseTimer = setInterval(() => {
+    if (sunriseVal >= 86) {
+      clearInterval(sunriseTimer);
+      showToast('🌅 2027 새해 첫 해가 떠올랐습니다!');
+      return;
+    }
+    renderSunrise(sunriseVal + 2);
+  }, 45);
+};
+
+// 소원 작성
+document.getElementById('openWishBtn').onclick = () => openModal('wishModal');
+document.querySelectorAll('.tier-card').forEach(c => {
+  c.onclick = () => {
+    document.querySelectorAll('.tier-card').forEach(x => x.classList.remove('selected'));
+    c.classList.add('selected');
+    selectedTier = c.dataset.tier;
+  };
+});
+
+document.getElementById('submitWishBtn').onclick = () => {
+  const author = (document.getElementById('nickInput').value || '').trim() || '익명 소원객';
+  const text = (document.getElementById('wishInput').value || '').trim();
+  if (!text) {
+    showToast('소원을 한 줄 적어 주세요!');
+    return;
+  }
+  const id = 'm' + Date.now();
+  const newWish = {
+    id,
+    spot: currentSpot,
+    author,
+    text,
+    tier: selectedTier,
+    prays: 1,
+    x: Math.round(14 + Math.random() * 64),
+    y: Math.round(10 + Math.random() * 44)
+  };
+  myWishes.push(newWish);
+  localStorage.setItem(KEY_MY_WISHES, JSON.stringify(myWishes));
+  document.getElementById('wishInput').value = '';
+  closeModal('wishModal');
+  renderLanterns(id);
+  playChime(selectedTier === 'gold' ? 660 : 528);
+  showToast('🏮 소원등이 하늘로 올라갔어요!');
+};
+
+// 소원 상세 & 함께 빌기
+function openDetail(id) {
+  const all = [...SEED_WISHES, ...myWishes];
+  const w = all.find(x => x.id === id);
+  if (!w) return;
+  activeWishId = id;
+  const spotObj = SPOTS.find(s => s.id === w.spot) || SPOTS[0];
+  document.getElementById('detailAuthor').textContent = `${w.author} 님의 소원`;
+  document.getElementById('detailSpotBadge').textContent = spotObj.name;
+  document.getElementById('detailWishText').textContent = `"${w.text}"`;
+  const total = (w.prays || 0) + (prayMap[w.id] ? 1 : 0);
+  document.getElementById('detailPrayInfo').textContent = `지금까지 ${total}명이 함께 마음을 모았습니다.`;
+  const btn = document.getElementById('prayTogetherBtn');
+  btn.textContent = prayMap[w.id] ? '🙏 이미 함께 빌었어요' : '🙏 이 소원 함께 빌어주기';
+  openModal('detailModal');
+}
+
+document.getElementById('prayTogetherBtn').onclick = () => {
+  if (!activeWishId) return;
+  if (prayMap[activeWishId]) {
+    showToast('이미 마음을 보태셨어요 🙏');
+    return;
+  }
+  prayMap[activeWishId] = true;
+  localStorage.setItem(KEY_PRAYS, JSON.stringify(prayMap));
+  playChime(587);
+  openDetail(activeWishId);
+  renderLanterns();
+  showToast('🙏 함께 빌기 완료!');
+};
+
+// 운세
+function drawFortune(forceNew) {
+  let idx = localStorage.getItem(KEY_FORTUNE);
+  if (forceNew || idx === null) {
+    idx = String(Math.floor(Math.random() * FORTUNES.length));
+    localStorage.setItem(KEY_FORTUNE, idx);
+  }
+  const f = FORTUNES[Number(idx) % FORTUNES.length];
+  document.getElementById('fortuneGrade').textContent = f.grade;
+  document.getElementById('fortuneQuote').textContent = f.quote;
+  document.getElementById('fortuneDetail').textContent = f.detail;
+}
+
+document.getElementById('openFortuneBtn').onclick = () => {
+  drawFortune(false);
+  openModal('fortuneModal');
+};
+
+document.getElementById('redrawFortuneBtn').onclick = () => {
+  drawFortune(true);
+  playChime(740);
+};
+
+// 후원 시트
+document.getElementById('openDonateBtn').onclick = () => openModal('donateModal');
+document.querySelectorAll('.donate-action').forEach(btn => {
+  btn.onclick = () => {
+    showToast(`💛 ${btn.dataset.amt} 송금 링크 연결 자리입니다`);
+  };
+});
+
+// WebAudio 종/물결 소리 (AudioContext 체크)
+function playChime(freq) {
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return;
+  try {
+    const ctx = new Ctx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq || 432, ctx.currentTime);
+    gain.gain.setValueAtTime(0.18, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0008, ctx.currentTime + 1.8);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 1.8);
+  } catch (e) {}
+}
+
+document.getElementById('bellBtn').onclick = () => {
+  playChime(currentSpot === 'temple' ? 220 : 396);
+  showToast(currentSpot === 'temple' ? '🔔 맑은 범종 소리가 울립니다' : '🌊 새벽 바다 소리가 잔잔히 번집니다');
+};
+
+document.getElementById('shareBtn').onclick = async () => {
+  const url = window.location.href;
+  const shareData = {
+    title: '2027 새해 일출 · 온라인 소원터',
+    text: '추운 데 가지 말고 여기서 새해 첫 일출 보면서 소원 풍등 띄우자 🌅',
+    url
+  };
+  if (navigator.share) {
+    try { await navigator.share(shareData); return; } catch (e) {}
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast('📤 링크가 복사됐어요! 카톡에 붙여넣기 하세요');
+      return;
+    } catch (e) {}
+  }
+  showToast('📤 브라우저 주소창 링크를 복사해 공유해 보세요');
+};
+
+initStars();
+renderSpots();
+renderScene();
+renderSunrise(sunriseVal);
+renderLanterns();
+</script>
+</body>
+</html>
