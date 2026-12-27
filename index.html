@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta property="og:title" content="🌅 2027, 첫 해 아래 띄우는 나의 소원">
-<meta property="og:description" content="올해도 수고 많았어! 2027년 소원 하나만 같이 빌자 🏮 너도 띄워둬, 내가 찾아볼게">
-<title>2027, 첫 해 아래 띄우는 나의 소원</title>
+<meta property="og:title" content="🌅 2027 붉은 양의 해 · 첫 일출 소원터">
+<meta property="og:description" content="2027 붉은 양의 해 첫 일출 보면서 소원 하나 띄우자 🌅 소원도 빌고 작은 복도 나누러 와!">
+<title>2027 붉은 양의 해 · 첫 일출 소원터</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=Nanum+Pen+Script&display=swap">
 <style>
@@ -731,7 +731,7 @@ html, body {
   </div>
 
   <footer class="dock">
-    <button class="primary-wish-btn" id="openWishBtn">🏮 내 소원 하늘로 띄우기</button>
+    <button class="primary-wish-btn" id="openWishBtn">🏮 내 소원 적고 풍등 날리기</button>
     <div class="sub-actions" style="grid-template-columns: repeat(4, 1fr);">
       <button class="sub-btn" id="openFortuneBtn">🎋 운세</button>
       <button class="sub-btn" id="bellBtn">🔔 <span id="bellLabel">소리</span></button>
@@ -811,33 +811,33 @@ html, body {
       <button class="close-btn" data-close="donateModal">✕</button>
     </div>
     <p style="margin:0 0 12px;font-size:14px;color:var(--gold);font-weight:600;line-height:1.5;">
-      작은 등불 하나가 누군가의 따뜻한 2027년이 됩니다
+      비워낸 마음엔 소원을, 보탠 마음엔 두 배의 복을
     </p>
     <div class="donate-options">
       <div class="donate-row">
         <div>
-          <strong>☕ 1,000원 · 작은 등불 보태기</strong>
-          <span>따뜻한 붕어빵 하나 값으로 이 소원터의 불이 꺼지지 않게 지켜주세요</span>
+          <strong>☕ 1,000원 · 첫 등불 보태기</strong>
+          <span>2027년 첫 일출 소원터의 불빛이 꺼지지 않게 작은 정성을 더해 주세요</span>
         </div>
         <a class="donate-action" href="https://qr.kakaopay.com/FGq5HKpvp" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;flex-shrink:0;">복나눔</a>
       </div>
       <div class="donate-row">
         <div>
           <strong>✨ 3,000원 · 황금 소원등 켜기</strong>
-          <span>내 풍등을 황금빛으로 밝히고, 따뜻한 새해 나눔에 동참해요</span>
+          <span>내 풍등을 황금빛으로 밝히고, 따뜻한 새해 복 나눔에 동참해요</span>
         </div>
         <a class="donate-action" href="https://qr.kakaopay.com/FGq5HKpvp" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;flex-shrink:0;">복나눔</a>
       </div>
       <div class="donate-row">
         <div>
           <strong>🌅 10,000원 · 새해 복 나눔 큰 정성</strong>
-          <span>내 소원에 덕을 더하고, 누군가의 첫 새해를 환하게 밝혀주세요</span>
+          <span>붉은 양의 해 첫 복을 나누며, 누군가의 새해를 환하게 밝혀 주세요</span>
         </div>
         <a class="donate-action" href="https://qr.kakaopay.com/FGq5HKpvp" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;flex-shrink:0;">복나눔</a>
       </div>
     </div>
     <div class="notice-box">
-      ※ 보내주신 정성은 소원터가 꺼지지 않도록 서버·운영에 먼저 쓰이며, 수익 일부는 새해 나눔 기부에 보태집니다.
+      ※ 보내주신 정성은 소원터가 꺼지지 않도록 서버·운영과 기부로 이어집니다
     </div>
   </div>
 </div>
@@ -850,7 +850,7 @@ html, body {
       <button class="close-btn" data-close="postWishModal" style="position:absolute;right:0;">✕</button>
     </div>
     <p style="margin:4px 0 18px;font-size:15px;line-height:1.6;color:var(--text);">
-      방금 띄운 소원에 작은 복을 얹어볼까요?
+      방금 띄운 2027년 첫 소원에 복 하나 얹어볼까요?
     </p>
     <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;">
       <button class="sub-btn" style="min-height:48px;font-size:14px;" data-close="postWishModal">나중에 할게요</button>
@@ -1236,8 +1236,8 @@ document.getElementById('bellBtn').onclick = () => {
 document.getElementById('shareBtn').onclick = async () => {
   const url = window.location.href;
   const shareData = {
-    title: '2027, 첫 해 아래 띄우는 나의 소원',
-    text: '올해도 수고 많았어! 2027년 소원 하나만 같이 빌자 🏮 너도 띄워둬, 내가 찾아볼게',
+    title: '2027 붉은 양의 해 · 첫 일출 소원터',
+    text: '2027 붉은 양의 해 첫 일출 보면서 소원 하나 띄우자 🌅 소원도 빌고 작은 복도 나누러 와!',
     url
   };
   if (navigator.share) {
