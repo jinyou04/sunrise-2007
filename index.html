@@ -694,27 +694,28 @@ html, body {
 </head>
 <body>
 <div class="app">
-  <div class="sky-stage" id="skyStage"></div>
-  <div class="stars" id="stars"></div>
+  <div id="photoBg" style="position:absolute;inset:0;background-size:cover;background-position:center;background-image:url('./assets/jeongdongjin.jpg');transition:background-image 0.45s ease,filter 0.15s linear;z-index:0;"></div>
+  <div class="sky-stage" id="skyStage" style="z-index:1;opacity:0.45;pointer-events:none;"></div>
+  <div class="stars" id="stars" style="z-index:1;"></div>
 
-  <div class="sun-wrap" id="sunWrap">
+  <div class="sun-wrap" id="sunWrap" style="display:none;">
     <div class="sun-halo"></div>
     <div class="sun-disc"></div>
   </div>
 
-  <div class="water-shimmer">
+  <div class="water-shimmer" style="display:none;">
     <div class="shimmer-beam" id="shimmerBeam"></div>
   </div>
 
-  <svg class="scenery-svg" id="scenerySvg" viewBox="0 0 400 140" preserveAspectRatio="none"></svg>
+  <svg class="scenery-svg" id="scenerySvg" viewBox="0 0 400 140" preserveAspectRatio="none" style="display:none;"></svg>
 
-  <div class="lantern-layer" id="lanternLayer"></div>
+  <div class="lantern-layer" id="lanternLayer" style="z-index:2;"></div>
 
   <header class="topbar">
     <div class="header-row">
       <div class="title-block">
         <h1 id="spotTitle">🌅 정동진 해돋이</h1>
-        <div class="subtitle" id="spotSubtitle">🌿 쉼표정원 · 2027 첫 해를 기다리며 소원을 띄워요</div>
+        <div class="subtitle" id="spotSubtitle">2027 첫 해를 기다리며 소원을 띄워요</div>
       </div>
       <div class="live-pill">
         <span class="live-dot"></span>
@@ -840,7 +841,7 @@ html, body {
       </div>
     </div>
     <div class="notice-box">
-      ※ 보내주신 정성은 <strong>쉼표정원</strong> 소원터가 꺼지지 않도록 서버·운영과 기부로 이어집니다
+      ※ 보내주신 정성은 소원터가 꺼지지 않도록 서버·운영과 기부로 이어집니다
     </div>
   </div>
 </div>
@@ -1028,6 +1029,13 @@ function renderSunrise(val) {
   const wTop = lerpColor('0a1730', '30527a', t);
   const wBot = lerpColor('050b18', '152845', t);
   skyStage.style.background = `linear-gradient(180deg, ${top} 0%, ${mid} 48%, ${hor} 76%, ${wTop} 76.2%, ${wBot} 100%)`;
+  skyStage.style.opacity = Math.max(0.06, 0.72 - t * 0.66).toFixed(2);
+  const photoEl = document.getElementById('photoBg');
+  if (photoEl) {
+    const bright = (0.48 + t * 0.62).toFixed(2);
+    const sat = (0.85 + t * 0.35).toFixed(2);
+    photoEl.style.filter = `brightness(${bright}) saturate(${sat})`;
+  }
 
   starsEl.style.opacity = Math.max(0, 1 - t * 1.45).toFixed(2);
   const yOffset = 68 - t * 125;
@@ -1064,6 +1072,10 @@ function renderScene() {
   document.getElementById('spotSubtitle').textContent = s.subtitle;
   document.getElementById('bellLabel').textContent = s.soundLabel;
   scenerySvg.innerHTML = s.svg;
+  const photoEl = document.getElementById('photoBg');
+  if (photoEl) {
+    photoEl.style.backgroundImage = `url('./assets/${s.id}.jpg')`;
+  }
 }
 
 function allWishesForSpot() {
@@ -1159,66 +1171,43 @@ let lastCreatedWish = null;
 let lastCardDataUrl = '';
 let lastCardBlob = null;
 
-function generateWishCard(wish) {
-  if (!wish) return;
+function drawWishCardCanvas(wish, bgImg) {
   const spotObj = SPOTS.find(s => s.id === wish.spot) || SPOTS[0];
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
   canvas.height = 1350;
   const ctx = canvas.getContext('2d');
 
-  // 1. 새벽 여명 배경 그라데이션
-  const sky = ctx.createLinearGradient(0, 0, 0, 1350);
-  sky.addColorStop(0, '#091124');
-  sky.addColorStop(0.45, '#1e2c54');
-  sky.addColorStop(0.74, '#7d445d');
-  sky.addColorStop(0.86, '#e87a48');
-  sky.addColorStop(1, '#081226');
-  ctx.fillStyle = sky;
-  ctx.fillRect(0, 0, 1080, 1350);
+  // 1. 실사 배경 또는 폴백 그라데이션
+  if (bgImg && bgImg.naturalWidth > 0) {
+    const ir = bgImg.naturalWidth / bgImg.naturalHeight;
+    const cr = 1080 / 1350;
+    let dw = 1080, dh = 1350, dx = 0, dy = 0;
+    if (ir > cr) {
+      dh = 1350; dw = dh * ir; dx = (1080 - dw) / 2;
+    } else {
+      dw = 1080; dh = dw / ir; dy = (1350 - dh) / 2;
+    }
+    ctx.drawImage(bgImg, dx, dy, dw, dh);
+    const dim = ctx.createLinearGradient(0, 0, 0, 1350);
+    dim.addColorStop(0, 'rgba(6, 12, 26, 0.52)');
+    dim.addColorStop(0.55, 'rgba(6, 12, 26, 0.28)');
+    dim.addColorStop(1, 'rgba(6, 12, 26, 0.68)');
+    ctx.fillStyle = dim;
+    ctx.fillRect(0, 0, 1080, 1350);
+  } else {
+    const sky = ctx.createLinearGradient(0, 0, 0, 1350);
+    sky.addColorStop(0, '#091124');
+    sky.addColorStop(0.55, '#7d445d');
+    sky.addColorStop(0.85, '#e87a48');
+    sky.addColorStop(1, '#081226');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, 1080, 1350);
+  }
 
-  // 2. 수평선 해 & 빛무리
-  const sunGlow = ctx.createRadialGradient(540, 990, 20, 540, 990, 420);
-  sunGlow.addColorStop(0, 'rgba(255, 224, 130, 0.95)');
-  sunGlow.addColorStop(0.28, 'rgba(255, 138, 61, 0.55)');
-  sunGlow.addColorStop(1, 'rgba(255, 138, 61, 0)');
-  ctx.fillStyle = sunGlow;
-  ctx.beginPath();
-  ctx.arc(540, 990, 420, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = '#ffd27d';
-  ctx.beginPath();
-  ctx.arc(540, 1005, 105, 0, Math.PI * 2);
-  ctx.fill();
-
-  // 바다 실루엣
-  ctx.fillStyle = '#071022';
-  ctx.fillRect(0, 1010, 1080, 340);
-  const waterGlow = ctx.createLinearGradient(540, 1010, 540, 1350);
-  waterGlow.addColorStop(0, 'rgba(255, 190, 95, 0.48)');
-  waterGlow.addColorStop(1, 'rgba(7, 16, 34, 0)');
-  ctx.fillStyle = waterGlow;
-  ctx.fillRect(340, 1010, 400, 340);
-
-  // 3. 별빛 & 은은한 풍등
-  ctx.fillStyle = 'rgba(255,255,255,0.65)';
-  [[140,120,3],[920,160,3.5],[240,210,2],[830,100,2.5],[710,230,2],[170,330,2]].forEach(([sx,sy,sr])=>{
-    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI*2); ctx.fill();
-  });
-  [[155, 240, 26], [910, 290, 22]].forEach(([lx, ly, lr]) => {
-    const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, lr*2.2);
-    lg.addColorStop(0, 'rgba(255, 210, 110, 0.85)');
-    lg.addColorStop(1, 'rgba(255, 130, 50, 0)');
-    ctx.fillStyle = lg;
-    ctx.beginPath(); ctx.arc(lx, ly, lr*2.2, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#ffb84d';
-    ctx.beginPath(); ctx.roundRect(lx - lr*0.55, ly - lr*0.75, lr*1.1, lr*1.4, 8); ctx.fill();
-  });
-
-  // 4. 한지/유리 소원 카드 박스
-  ctx.fillStyle = 'rgba(10, 16, 32, 0.62)';
-  ctx.strokeStyle = 'rgba(255, 216, 107, 0.45)';
+  // 2. 한지/유리 소원 카드 박스
+  ctx.fillStyle = 'rgba(10, 16, 32, 0.58)';
+  ctx.strokeStyle = 'rgba(255, 216, 107, 0.5)';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.roundRect(90, 150, 900, 770, 36);
@@ -1231,12 +1220,12 @@ function generateWishCard(wish) {
   ctx.font = 'bold 30px Pretendard, sans-serif';
   ctx.fillText('2027 붉은 양의 해 · 첫 일출 소원터', 540, 232);
 
-  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
   ctx.font = '600 28px Pretendard, sans-serif';
   ctx.fillText(spotObj.name + ' 일출 앞에서', 540, 292);
 
   // 구분선
-  ctx.strokeStyle = 'rgba(255, 216, 107, 0.25)';
+  ctx.strokeStyle = 'rgba(255, 216, 107, 0.28)';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(220, 336); ctx.lineTo(860, 336); ctx.stroke();
 
@@ -1272,11 +1261,11 @@ function generateWishCard(wish) {
   ctx.font = 'bold 24px Pretendard, sans-serif';
   ctx.fillText('2027 大吉', 540, 868);
 
-  // 하단 쉼표정원 브랜딩
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  // 하단 브랜딩 (쉼표정원 제외)
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
   ctx.font = 'bold 30px Pretendard, sans-serif';
-  ctx.fillText('🌿 쉼표정원  ·  sowon2027.pages.dev', 540, 1265);
-  ctx.fillStyle = 'rgba(255, 216, 107, 0.78)';
+  ctx.fillText('🌅 2027 첫 일출 소원터  ·  sowon2027.pages.dev', 540, 1265);
+  ctx.fillStyle = 'rgba(255, 216, 107, 0.85)';
   ctx.font = '24px Pretendard, sans-serif';
   ctx.fillText('나도 새해 첫 일출 보며 소원 띄우기', 540, 1306);
 
@@ -1284,6 +1273,16 @@ function generateWishCard(wish) {
   document.getElementById('wishCardImg').src = lastCardDataUrl;
   canvas.toBlob((blob) => { lastCardBlob = blob; }, 'image/png');
   openModal('cardPreviewModal');
+}
+
+function generateWishCard(wish) {
+  if (!wish) return;
+  const spotObj = SPOTS.find(s => s.id === wish.spot) || SPOTS[0];
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => drawWishCardCanvas(wish, img);
+  img.onerror = () => drawWishCardCanvas(wish, null);
+  img.src = `./assets/${spotObj.id}.jpg`;
 }
 
 document.getElementById('saveMyCardBtn').onclick = () => {
@@ -1302,7 +1301,7 @@ document.getElementById('downloadCardBtn').onclick = () => {
   if (!lastCardDataUrl) return;
   const a = document.createElement('a');
   a.href = lastCardDataUrl;
-  a.download = '2027_쉼표정원_소원카드.png';
+  a.download = '2027_소원카드.png';
   document.body.appendChild(a);
   a.click();
   a.remove();
