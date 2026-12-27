@@ -947,6 +947,8 @@ const KEY_PRAYS = 'sunrise_wish_prays';
 const KEY_FORTUNE = 'sunrise_wish_fortune';
 
 let currentSpot = localStorage.getItem(KEY_SPOT) || 'jeongdongjin';
+const API_BASE = 'https://sowon-api.wjdakf04.workers.dev';
+let serverWishes = null;
 let myWishes = JSON.parse(localStorage.getItem(KEY_MY_WISHES) || '[]');
 let prayMap = JSON.parse(localStorage.getItem(KEY_PRAYS) || '{}');
 let selectedTier = 'normal';
@@ -1043,8 +1045,20 @@ function renderScene() {
 }
 
 function allWishesForSpot() {
-  const all = [...SEED_WISHES, ...myWishes].filter(w => w.spot === currentSpot);
+  const base = serverWishes !== null ? serverWishes : SEED_WISHES;
+  const all = [...base, ...myWishes].filter(w => w.spot === currentSpot);
   return all;
+}
+
+async function loadServerWishes() {
+  try {
+    const res = await fetch(API_BASE + '/wishes');
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.wishes)) {
+      serverWishes = data.wishes;
+      renderLanterns();
+    }
+  } catch (e) {}
 }
 
 function renderLanterns(newId) {
@@ -1060,7 +1074,7 @@ function renderLanterns(newId) {
     el.style.top = top + '%';
     el.style.setProperty('--float-dur', (5.5 + (idx % 4) * 1.1) + 's');
 
-    const totalPrays = (w.prays || 0) + (prayMap[w.id] ? 1 : 0);
+    const totalPrays = (w.prays || 0) + (typeof w.id !== 'number' && prayMap[w.id] ? 1 : 0);
     el.innerHTML = `
       <div class="lantern-body"><div class="lantern-text">${escapeHtml(w.text)}</div></div>
       <div class="lantern-tail"></div>
@@ -1119,14 +1133,28 @@ document.querySelectorAll('.tier-card').forEach(c => {
   };
 });
 
-document.getElementById('submitWishBtn').onclick = () => {
+document.getElementById('submitWishBtn').onclick = async () => {
   const author = (document.getElementById('nickInput').value || '').trim() || '익명 소원객';
   const text = (document.getElementById('wishInput').value || '').trim();
   if (!text) {
     showToast('소원을 한 줄 적어 주세요!');
     return;
   }
-  const id = 'm' + Date.now();
+  const btn = document.getElementById('submitWishBtn');
+  btn.disabled = true;
+  let savedId = null;
+  try {
+    const res = await fetch(API_BASE + '/wishes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ spot: currentSpot, author, text, tier: selectedTier })
+    });
+    const data = await res.json();
+    if (data && data.ok && data.id) savedId = data.id;
+  } catch (e) {}
+  btn.disabled = false;
+
+  const id = savedId || ('m' + Date.now());
   const newWish = {
     id,
     spot: currentSpot,
@@ -1137,8 +1165,13 @@ document.getElementById('submitWishBtn').onclick = () => {
     x: Math.round(14 + Math.random() * 64),
     y: Math.round(10 + Math.random() * 44)
   };
-  myWishes.push(newWish);
-  localStorage.setItem(KEY_MY_WISHES, JSON.stringify(myWishes));
+  if (savedId) {
+    if (serverWishes === null) serverWishes = [...SEED_WISHES];
+    serverWishes.unshift(newWish);
+  } else {
+    myWishes.push(newWish);
+    localStorage.setItem(KEY_MY_WISHES, JSON.stringify(myWishes));
+  }
   document.getElementById('wishInput').value = '';
   closeModal('wishModal');
   renderLanterns(id);
@@ -1154,7 +1187,8 @@ document.getElementById('goDonateFromWishBtn').onclick = () => {
 
 // 소원 상세 & 함께 빌기
 function openDetail(id) {
-  const all = [...SEED_WISHES, ...myWishes];
+  const base = serverWishes !== null ? serverWishes : SEED_WISHES;
+  const all = [...base, ...myWishes];
   const w = all.find(x => x.id === id);
   if (!w) return;
   activeWishId = id;
@@ -1162,14 +1196,14 @@ function openDetail(id) {
   document.getElementById('detailAuthor').textContent = `${w.author} 님의 소원`;
   document.getElementById('detailSpotBadge').textContent = spotObj.name;
   document.getElementById('detailWishText').textContent = `"${w.text}"`;
-  const total = (w.prays || 0) + (prayMap[w.id] ? 1 : 0);
+  const total = (w.prays || 0) + (typeof w.id !== 'number' && prayMap[w.id] ? 1 : 0);
   document.getElementById('detailPrayInfo').textContent = `지금까지 ${total}명이 함께 마음을 모았습니다.`;
   const btn = document.getElementById('prayTogetherBtn');
   btn.textContent = prayMap[w.id] ? '🙏 이미 함께 빌었어요' : '🙏 이 소원 함께 빌어주기';
   openModal('detailModal');
 }
 
-document.getElementById('prayTogetherBtn').onclick = () => {
+document.getElementById('prayTogetherBtn').onclick = async () => {
   if (!activeWishId) return;
   if (prayMap[activeWishId]) {
     showToast('이미 마음을 보태셨어요 🙏');
@@ -1177,6 +1211,16 @@ document.getElementById('prayTogetherBtn').onclick = () => {
   }
   prayMap[activeWishId] = true;
   localStorage.setItem(KEY_PRAYS, JSON.stringify(prayMap));
+  if (typeof activeWishId === 'number') {
+    const base = serverWishes || [];
+    const target = base.find(x => x.id === activeWishId);
+    if (target) target.prays = (target.prays || 0) + 1;
+    try {
+      const res = await fetch(`${API_BASE}/wishes/${activeWishId}/pray`, { method: 'POST' });
+      const data = await res.json();
+      if (data && data.ok && typeof data.prays === 'number' && target) target.prays = data.prays;
+    } catch (e) {}
+  }
   playChime(587);
   openDetail(activeWishId);
   renderLanterns();
@@ -1258,6 +1302,8 @@ renderSpots();
 renderScene();
 renderSunrise(sunriseVal);
 renderLanterns();
+loadServerWishes();
+setInterval(loadServerWishes, 25000);
 </script>
 </body>
 </html>
