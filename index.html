@@ -714,7 +714,7 @@ html, body {
     <div class="header-row">
       <div class="title-block">
         <h1 id="spotTitle">🌅 정동진 해돋이</h1>
-        <div class="subtitle" id="spotSubtitle">2027 첫 해를 기다리며 소원을 띄워요</div>
+        <div class="subtitle" id="spotSubtitle">🌿 쉼표정원 · 2027 첫 해를 기다리며 소원을 띄워요</div>
       </div>
       <div class="live-pill">
         <span class="live-dot"></span>
@@ -782,7 +782,10 @@ html, body {
       <div class="fortune-quote" id="detailWishText"></div>
       <div class="fortune-detail" id="detailPrayInfo"></div>
     </div>
-    <button class="primary-wish-btn" id="prayTogetherBtn">🙏 이 소원 함께 빌어주기</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button class="sub-btn" id="saveDetailCardBtn" style="min-height:48px;font-size:14px;">📸 소원 카드 저장</button>
+      <button class="primary-wish-btn" id="prayTogetherBtn" style="min-height:48px;font-size:14px;">🙏 함께 빌어주기</button>
+    </div>
   </div>
 </div>
 
@@ -837,7 +840,7 @@ html, body {
       </div>
     </div>
     <div class="notice-box">
-      ※ 보내주신 정성은 소원터가 꺼지지 않도록 서버·운영과 기부로 이어집니다
+      ※ 보내주신 정성은 <strong>쉼표정원</strong> 소원터가 꺼지지 않도록 서버·운영과 기부로 이어집니다
     </div>
   </div>
 </div>
@@ -852,9 +855,28 @@ html, body {
     <p style="margin:4px 0 18px;font-size:15px;line-height:1.6;color:var(--text);">
       방금 띄운 2027년 첫 소원에 복 하나 얹어볼까요?
     </p>
-    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px;">
-      <button class="sub-btn" style="min-height:48px;font-size:14px;" data-close="postWishModal">나중에 할게요</button>
-      <button class="primary-wish-btn" id="goDonateFromWishBtn" style="min-height:48px;font-size:15px;">💛 복나눔 하기</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+      <button class="sub-btn" id="saveMyCardBtn" style="min-height:48px;font-size:14px;">📸 내 소원 카드</button>
+      <button class="primary-wish-btn" id="goDonateFromWishBtn" style="min-height:48px;font-size:14px;">💛 복나눔 하기</button>
+    </div>
+    <button class="sub-btn" style="width:100%;min-height:42px;font-size:13px;" data-close="postWishModal">닫기</button>
+  </div>
+</div>
+
+<!-- 소원 카드 이미지 미리보기 시트 -->
+<div class="modal-backdrop" id="cardPreviewModal">
+  <div class="sheet" style="text-align:center;">
+    <div class="sheet-head">
+      <h2>📸 2027 내 소원 카드</h2>
+      <button class="close-btn" data-close="cardPreviewModal">✕</button>
+    </div>
+    <div style="margin:6px 0 12px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,216,107,0.35);background:#071022;">
+      <img id="wishCardImg" alt="2027 소원 카드" style="display:block;width:100%;max-height:54vh;object-fit:contain;">
+    </div>
+    <p style="margin:0 0 12px;font-size:12px;color:var(--text-muted);">카톡·인스타에 공유하거나 이미지를 꾹 눌러 저장하세요</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button class="sub-btn" id="downloadCardBtn" style="min-height:48px;font-size:14px;">💾 이미지 저장</button>
+      <button class="primary-wish-btn" id="shareCardBtn" style="min-height:48px;font-size:14px;">📤 카톡·공유</button>
     </div>
   </div>
 </div>
@@ -1133,6 +1155,188 @@ document.querySelectorAll('.tier-card').forEach(c => {
   };
 });
 
+let lastCreatedWish = null;
+let lastCardDataUrl = '';
+let lastCardBlob = null;
+
+function generateWishCard(wish) {
+  if (!wish) return;
+  const spotObj = SPOTS.find(s => s.id === wish.spot) || SPOTS[0];
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080;
+  canvas.height = 1350;
+  const ctx = canvas.getContext('2d');
+
+  // 1. 새벽 여명 배경 그라데이션
+  const sky = ctx.createLinearGradient(0, 0, 0, 1350);
+  sky.addColorStop(0, '#091124');
+  sky.addColorStop(0.45, '#1e2c54');
+  sky.addColorStop(0.74, '#7d445d');
+  sky.addColorStop(0.86, '#e87a48');
+  sky.addColorStop(1, '#081226');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 1080, 1350);
+
+  // 2. 수평선 해 & 빛무리
+  const sunGlow = ctx.createRadialGradient(540, 990, 20, 540, 990, 420);
+  sunGlow.addColorStop(0, 'rgba(255, 224, 130, 0.95)');
+  sunGlow.addColorStop(0.28, 'rgba(255, 138, 61, 0.55)');
+  sunGlow.addColorStop(1, 'rgba(255, 138, 61, 0)');
+  ctx.fillStyle = sunGlow;
+  ctx.beginPath();
+  ctx.arc(540, 990, 420, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffd27d';
+  ctx.beginPath();
+  ctx.arc(540, 1005, 105, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 바다 실루엣
+  ctx.fillStyle = '#071022';
+  ctx.fillRect(0, 1010, 1080, 340);
+  const waterGlow = ctx.createLinearGradient(540, 1010, 540, 1350);
+  waterGlow.addColorStop(0, 'rgba(255, 190, 95, 0.48)');
+  waterGlow.addColorStop(1, 'rgba(7, 16, 34, 0)');
+  ctx.fillStyle = waterGlow;
+  ctx.fillRect(340, 1010, 400, 340);
+
+  // 3. 별빛 & 은은한 풍등
+  ctx.fillStyle = 'rgba(255,255,255,0.65)';
+  [[140,120,3],[920,160,3.5],[240,210,2],[830,100,2.5],[710,230,2],[170,330,2]].forEach(([sx,sy,sr])=>{
+    ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI*2); ctx.fill();
+  });
+  [[155, 240, 26], [910, 290, 22]].forEach(([lx, ly, lr]) => {
+    const lg = ctx.createRadialGradient(lx, ly, 2, lx, ly, lr*2.2);
+    lg.addColorStop(0, 'rgba(255, 210, 110, 0.85)');
+    lg.addColorStop(1, 'rgba(255, 130, 50, 0)');
+    ctx.fillStyle = lg;
+    ctx.beginPath(); ctx.arc(lx, ly, lr*2.2, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#ffb84d';
+    ctx.beginPath(); ctx.roundRect(lx - lr*0.55, ly - lr*0.75, lr*1.1, lr*1.4, 8); ctx.fill();
+  });
+
+  // 4. 한지/유리 소원 카드 박스
+  ctx.fillStyle = 'rgba(10, 16, 32, 0.62)';
+  ctx.strokeStyle = 'rgba(255, 216, 107, 0.45)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(90, 150, 900, 770, 36);
+  ctx.fill();
+  ctx.stroke();
+
+  // 상단 뱃지 & 타이틀
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#ffd86b';
+  ctx.font = 'bold 30px Pretendard, sans-serif';
+  ctx.fillText('2027 붉은 양의 해 · 첫 일출 소원터', 540, 232);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.font = '600 28px Pretendard, sans-serif';
+  ctx.fillText(spotObj.name + ' 일출 앞에서', 540, 292);
+
+  // 구분선
+  ctx.strokeStyle = 'rgba(255, 216, 107, 0.25)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(220, 336); ctx.lineTo(860, 336); ctx.stroke();
+
+  // 소원 본문 자동 줄바꿈
+  ctx.fillStyle = '#fff9eb';
+  ctx.font = 'bold 54px Hahmlet, Pretendard, serif';
+  const raw = '"' + (wish.text || '') + '"';
+  const lines = [];
+  let cur = '';
+  for (const ch of raw) {
+    if (ctx.measureText(cur + ch).width > 740) {
+      lines.push(cur);
+      cur = ch;
+    } else {
+      cur += ch;
+    }
+  }
+  if (cur) lines.push(cur);
+  const lineH = 82;
+  const startY = 540 - ((lines.length - 1) * lineH) / 2;
+  lines.forEach((ln, i) => ctx.fillText(ln, 540, startY + i * lineH));
+
+  // 작성자
+  ctx.fillStyle = '#ffb347';
+  ctx.font = '600 34px Pretendard, sans-serif';
+  ctx.fillText('— ' + (wish.author || '익명') + ' 님의 2027 소원 —', 540, 795);
+
+  // 붉은 낙관 도장
+  ctx.strokeStyle = '#e85d4a';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(475, 835, 130, 48);
+  ctx.fillStyle = '#ff7b6b';
+  ctx.font = 'bold 24px Pretendard, sans-serif';
+  ctx.fillText('2027 大吉', 540, 868);
+
+  // 하단 쉼표정원 브랜딩
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+  ctx.font = 'bold 30px Pretendard, sans-serif';
+  ctx.fillText('🌿 쉼표정원  ·  sowon2027.pages.dev', 540, 1265);
+  ctx.fillStyle = 'rgba(255, 216, 107, 0.78)';
+  ctx.font = '24px Pretendard, sans-serif';
+  ctx.fillText('나도 새해 첫 일출 보며 소원 띄우기', 540, 1306);
+
+  lastCardDataUrl = canvas.toDataURL('image/png');
+  document.getElementById('wishCardImg').src = lastCardDataUrl;
+  canvas.toBlob((blob) => { lastCardBlob = blob; }, 'image/png');
+  openModal('cardPreviewModal');
+}
+
+document.getElementById('saveMyCardBtn').onclick = () => {
+  closeModal('postWishModal');
+  generateWishCard(lastCreatedWish);
+};
+
+document.getElementById('saveDetailCardBtn').onclick = () => {
+  const base = serverWishes !== null ? serverWishes : SEED_WISHES;
+  const w = [...base, ...myWishes].find(x => x.id === activeWishId);
+  closeModal('detailModal');
+  generateWishCard(w);
+};
+
+document.getElementById('downloadCardBtn').onclick = () => {
+  if (!lastCardDataUrl) return;
+  const a = document.createElement('a');
+  a.href = lastCardDataUrl;
+  a.download = '2027_쉼표정원_소원카드.png';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast('💾 소원 카드 이미지를 저장했어요!');
+};
+
+document.getElementById('shareCardBtn').onclick = async () => {
+  if (lastCardBlob && navigator.share && navigator.canShare) {
+    try {
+      const file = new File([lastCardBlob], '2027_sowon_card.png', { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          title: '🌅 2027 붉은 양의 해 · 첫 일출 소원터',
+          text: '2027 붉은 양의 해 첫 일출 보면서 소원 하나 띄웠어요 🌅',
+          url: location.href,
+          files: [file]
+        });
+        return;
+      }
+    } catch (e) {}
+  }
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: '🌅 2027 붉은 양의 해 · 첫 일출 소원터',
+        text: '2027 붉은 양의 해 첫 일출 보면서 소원 하나 띄우자 🌅',
+        url: location.href
+      });
+      return;
+    } catch (e) {}
+  }
+  showToast('이미지를 꾹 눌러 저장한 뒤 카톡에 올려보세요!');
+};
+
 document.getElementById('submitWishBtn').onclick = async () => {
   const author = (document.getElementById('nickInput').value || '').trim() || '익명 소원객';
   const text = (document.getElementById('wishInput').value || '').trim();
@@ -1172,6 +1376,7 @@ document.getElementById('submitWishBtn').onclick = async () => {
     myWishes.push(newWish);
     localStorage.setItem(KEY_MY_WISHES, JSON.stringify(myWishes));
   }
+  lastCreatedWish = newWish;
   document.getElementById('wishInput').value = '';
   closeModal('wishModal');
   renderLanterns(id);
