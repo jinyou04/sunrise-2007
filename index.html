@@ -3,9 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta property="og:title" content="🌅 2027 붉은 양의 해 · 첫 일출 소원터">
-<meta property="og:description" content="2027 붉은 양의 해 첫 일출 보면서 소원 하나 띄우자 🌅 소원도 빌고 작은 복도 나누러 와!">
+<meta name="theme-color" content="#091124">
 <title>2027 붉은 양의 해 · 첫 일출 소원터</title>
+<meta name="description" content="새해 첫 일출 보며 2027년 소원 한 줄 풍등에 띄워봐 🌅 불빛이 하나둘 모이는 온라인 소원터에서 함께 빌고 작은 복도 나눠요 💛">
+<link rel="canonical" href="https://sowon2027.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="2027 붉은 양의 해 · 첫 일출 소원터">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://sowon2027.pages.dev/">
+<meta property="og:title" content="🌅 2027 붉은 양의 해 · 첫 일출 소원터">
+<meta property="og:description" content="새해 첫 일출 보며 2027년 소원 한 줄 풍등에 띄워봐 🌅 불빛이 하나둘 모이는 온라인 소원터에서 함께 빌고 작은 복도 나눠요 💛">
+<meta property="og:image" content="https://sowon2027.pages.dev/assets/og-cover.jpg">
+<meta property="og:image:secure_url" content="https://sowon2027.pages.dev/assets/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="정동진 새해 첫 일출과 소원 풍등">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="🌅 2027 붉은 양의 해 · 첫 일출 소원터">
+<meta name="twitter:description" content="새해 첫 일출 보며 2027년 소원 한 줄 풍등에 띄워봐 🌅 불빛이 하나둘 모이는 온라인 소원터에서 함께 빌고 작은 복도 나눠요 💛">
+<meta name="twitter:image" content="https://sowon2027.pages.dev/assets/og-cover.jpg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=Nanum+Pen+Script&display=swap">
 <style>
@@ -172,7 +189,7 @@ html, body {
   align-items: center;
   animation: floatSlow var(--float-dur, 7s) ease-in-out infinite;
   transition: transform 0.2s ease;
-  padding: 6px;
+  padding: 4px 2px;
 }
 
 .lantern:active {
@@ -181,7 +198,7 @@ html, body {
 
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-  50% { transform: translateY(-10px) rotate(1.5deg); }
+  50% { transform: translateY(var(--float-amp, -10px)) rotate(1.5deg); }
 }
 
 .lantern.rising {
@@ -239,14 +256,45 @@ html, body {
 
 .lantern-meta {
   margin-top: 4px;
+  max-width: 108px;
   font-size: 11px;
+  line-height: 1.2;
   color: rgba(255, 248, 232, 0.9);
   background: rgba(10, 15, 28, 0.52);
   padding: 2px 7px;
   border-radius: 999px;
   backdrop-filter: blur(4px);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
   white-space: nowrap;
+  overflow: hidden;
 }
+
+.lantern-meta .lm-author {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lantern-meta .lm-prays {
+  flex: 0 0 auto;
+}
+
+/* 풍등이 많거나 화면이 짧을 때는 한 단계씩 축소해 겹침을 막는다 */
+.lantern-layer.compact .lantern { padding: 2px; }
+.lantern-layer.compact .lantern-body { width: 46px; height: 54px; border-radius: 18px 18px 11px 11px; padding: 4px 4px; }
+.lantern-layer.compact .lantern.gold .lantern-body { width: 52px; height: 60px; }
+.lantern-layer.compact .lantern-text { font-size: 11px; line-height: 1.05; }
+.lantern-layer.compact .lantern-tail { width: 11px; height: 3px; }
+.lantern-layer.compact .lantern-meta { margin-top: 2px; font-size: 9.5px; padding: 1px 5px; max-width: 84px; }
+
+.lantern-layer.mini .lantern { padding: 1px; }
+.lantern-layer.mini .lantern-body { width: 40px; height: 46px; border-radius: 15px 15px 9px 9px; padding: 3px; }
+.lantern-layer.mini .lantern.gold .lantern-body { width: 45px; height: 51px; }
+.lantern-layer.mini .lantern-text { font-size: 9.5px; line-height: 1.02; }
+.lantern-layer.mini .lantern-tail { width: 9px; height: 2px; }
+.lantern-layer.mini .lantern-meta { margin-top: 1px; font-size: 8.5px; padding: 1px 4px; max-width: 68px; }
 
 /* 상단 바 */
 .topbar {
@@ -419,12 +467,14 @@ html, body {
 }
 
 .sub-actions {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
 }
 
 .sub-btn {
+  flex: 1 1 auto;
+  min-width: 0;
   min-height: 44px;
   padding: 0 8px;
   border-radius: 13px;
@@ -434,12 +484,19 @@ html, body {
   font-family: var(--font-body);
   font-size: 13px;
   font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
   cursor: pointer;
   backdrop-filter: blur(10px);
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 4px;
+}
+
+@media (max-width: 380px) {
+  .sub-actions { gap: 4px; }
+  .sub-btn { padding: 0 5px; font-size: 11.5px; gap: 3px; }
 }
 
 .sub-btn:active {
@@ -733,7 +790,7 @@ html, body {
 
   <footer class="dock">
     <button class="primary-wish-btn" id="openWishBtn">🏮 내 소원 적고 풍등 날리기</button>
-    <div class="sub-actions" style="grid-template-columns: repeat(4, 1fr);">
+    <div class="sub-actions">
       <button class="sub-btn" id="openFortuneBtn">🎋 운세</button>
       <button class="sub-btn" id="bellBtn">🔔 <span id="bellLabel">소리</span></button>
       <button class="sub-btn" id="shareBtn">📤 공유</button>
@@ -1081,7 +1138,17 @@ function renderScene() {
 function allWishesForSpot() {
   const base = serverWishes !== null ? serverWishes : SEED_WISHES;
   const all = [...base, ...myWishes].filter(w => w.spot === currentSpot);
-  return all;
+  const ts = w => Number(w.created_at) || 0;
+  const numId = w => { const n = Number(w.id); return Number.isFinite(n) ? n : 0; };
+  // 오래된 소원부터 자리를 배정해 새 소원이 들어와도 기존 풍등이 튀지 않게 한다
+  return all
+    .map((w, i) => ({ w, i }))
+    .sort((a, b) => (ts(a.w) - ts(b.w)) || (numId(a.w) - numId(b.w)) || (a.i - b.i))
+    .map(x => x.w);
+}
+
+function wishesSignature(list) {
+  return (list || []).map(w => `${w.id}:${w.prays || 0}:${w.tier || ''}`).join('|');
 }
 
 async function loadServerWishes() {
@@ -1089,8 +1156,11 @@ async function loadServerWishes() {
     const res = await fetch(API_BASE + '/wishes');
     const data = await res.json();
     if (data && data.ok && Array.isArray(data.wishes)) {
+      const before = serverWishes === null ? null : wishesSignature(serverWishes);
+      const after = wishesSignature(data.wishes);
       serverWishes = data.wishes;
-      renderLanterns();
+      // 내용이 그대로면 다시 그리지 않아 25초마다 풍등이 깜빡이지 않게 한다
+      if (before !== after) renderLanterns();
     }
   } catch (e) {}
 }
@@ -1098,26 +1168,121 @@ async function loadServerWishes() {
 function renderLanterns(newId) {
   const wishes = allWishesForSpot();
   document.getElementById('wishCountLabel').textContent = `소원 ${wishes.length}개`;
+  lanternLayer.classList.remove('compact', 'mini');
   lanternLayer.innerHTML = '';
-  wishes.forEach((w, idx) => {
+  wishes.forEach((w) => {
     const el = document.createElement('div');
     el.className = 'lantern' + (w.tier === 'gold' ? ' gold' : '') + (w.id === newId ? ' rising' : '');
-    const left = w.x ?? (14 + ((idx * 27) % 68));
-    const top = w.y ?? (10 + ((idx * 19) % 44));
-    el.style.left = left + '%';
-    el.style.top = top + '%';
-    el.style.setProperty('--float-dur', (5.5 + (idx % 4) * 1.1) + 's');
+    el.dataset.wishId = String(w.id);
+    el.style.left = '0px';
+    el.style.top = '0px';
+    el.style.visibility = 'hidden';
 
     const totalPrays = (w.prays || 0) + (typeof w.id !== 'number' && prayMap[w.id] ? 1 : 0);
     el.innerHTML = `
       <div class="lantern-body"><div class="lantern-text">${escapeHtml(w.text)}</div></div>
       <div class="lantern-tail"></div>
-      <div class="lantern-meta">${escapeHtml(w.author)} · 🙏 ${totalPrays}</div>
+      <div class="lantern-meta"><span class="lm-author">${escapeHtml(w.author)}</span><span class="lm-prays">· 🙏 ${totalPrays}</span></div>
     `;
     el.onclick = () => openDetail(w.id);
     lanternLayer.appendChild(el);
   });
+  layoutLanterns();
 }
+
+/*
+ * 풍등 자리 계산: 겹치지 않게 가로·세로 칸을 나눠 행별로 고르게 배치한다.
+ * 화면 크기(모바일 390×645 등)에 맞춰 기본 → compact → mini 순으로 크기를 줄여
+ * 풍등 수가 늘어나도 서로 가리지 않게 한다.
+ */
+function layoutLanterns() {
+  const els = Array.from(lanternLayer.querySelectorAll('.lantern'));
+  if (!els.length) return;
+
+  const layerRect = lanternLayer.getBoundingClientRect();
+  const layerW = lanternLayer.clientWidth || layerRect.width;
+  const layerH = lanternLayer.clientHeight || layerRect.height;
+  const barEl = document.querySelector('.sunrise-bar');
+  const barTop = barEl ? barEl.getBoundingClientRect().top : (layerRect.bottom - 48);
+  // 일출 컨트롤 바 뒤로 풍등이 숨지 않도록 실제 보이는 하늘 높이까지만 사용
+  const usableH = Math.max(120, Math.min(layerH, barTop - layerRect.top - 6));
+  const padX = 4, padTop = 4, padBottom = 4;
+  const innerW = Math.max(80, layerW - padX * 2);
+  const innerH = Math.max(80, usableH - padTop - padBottom);
+  const n = els.length;
+
+  let fit = null;
+  for (const tier of ['', 'compact', 'mini']) {
+    lanternLayer.classList.remove('compact', 'mini');
+    if (tier) lanternLayer.classList.add(tier);
+    const sizes = els.map(el => ({ w: el.offsetWidth, h: el.offsetHeight }));
+    const maxW = Math.max(...sizes.map(s => s.w));
+    const maxH = Math.max(...sizes.map(s => s.h));
+    const gapX = tier === 'mini' ? 2 : (tier === 'compact' ? 4 : 8);
+    const gapY = tier === 'mini' ? 4 : (tier === 'compact' ? 6 : 12);
+    const colsMax = Math.max(1, Math.floor((innerW + gapX) / (maxW + gapX)));
+    const rowsMax = Math.max(1, Math.floor((innerH + gapY) / (maxH + gapY)));
+    fit = { tier, sizes, maxW, maxH, gapX, gapY, colsMax, rowsMax, capacity: colsMax * rowsMax };
+    if (n <= fit.capacity) break;
+  }
+
+  let colsMax = fit.colsMax;
+  let rowsMax = fit.rowsMax;
+  if (n > fit.capacity) {
+    // 그래도 자리가 모자라면 모든 행을 꽉 채운다 (극단적인 경우에만)
+    colsMax = Math.ceil(n / Math.max(1, rowsMax));
+  }
+  const minRows = Math.ceil(n / colsMax);
+  let rows = Math.min(n, Math.max(minRows, Math.ceil(n / 2)));
+  if (rows > rowsMax) rows = Math.max(minRows, rowsMax);
+  if (rows > n) rows = n;
+
+  const counts = [];
+  const baseCount = Math.floor(n / rows);
+  const extra = n % rows;
+  for (let r = 0; r < rows; r++) counts.push(baseCount + (r < extra ? 1 : 0));
+
+  const rowH = innerH / rows;
+  const freeVertical = Math.max(0, rowH - fit.maxH);
+  const amp = Math.round(Math.min(10, Math.max(2, freeVertical / 2.5)));
+
+  let idx = 0;
+  counts.forEach((count, r) => {
+    const rowItems = els.slice(idx, idx + count);
+    const rowSizes = fit.sizes.slice(idx, idx + count);
+    const sumW = rowSizes.reduce((a, s) => a + s.w, 0);
+    let gap = count > 1 ? (innerW - sumW) / (count - 1) : 0;
+    gap = Math.max(0, Math.min(gap, 24));
+    const totalW = sumW + gap * Math.max(0, count - 1);
+    let x = padX + Math.max(0, (innerW - totalW) / 2);
+    const rowCenterY = padTop + rowH * (r + 0.5);
+    rowItems.forEach((el, j) => {
+      const s = rowSizes[j];
+      const k = idx + j;
+      // 아주 작은 고정 지터로 자연스럽게, 겹치지 않을 만큼만
+      const jx = (((k * 41) % 5) - 2) * 0.7;
+      const jy = (((k * 29) % 5) - 2) * 0.7;
+      let left = x + jx;
+      let top = rowCenterY + jy - s.h / 2;
+      left = Math.max(padX, Math.min(layerW - padX - s.w, left));
+      top = Math.max(padTop, Math.min(usableH - padBottom - s.h, top));
+      el.style.left = left.toFixed(1) + 'px';
+      el.style.top = top.toFixed(1) + 'px';
+      el.style.visibility = '';
+      el.style.zIndex = el.classList.contains('rising') ? '50' : '1';
+      el.style.setProperty('--float-dur', (5.5 + (k % 4) * 1.1) + 's');
+      el.style.setProperty('--float-amp', `-${amp}px`);
+      x += s.w + gap;
+    });
+    idx += count;
+  });
+}
+
+let lanternResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(lanternResizeTimer);
+  lanternResizeTimer = setTimeout(() => layoutLanterns(), 120);
+});
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -1309,14 +1474,15 @@ document.getElementById('downloadCardBtn').onclick = () => {
 };
 
 document.getElementById('shareCardBtn').onclick = async () => {
+  const cardText = '2027년 첫 일출 보며 풍등에 소원 한 줄 띄웠어요 🌅 너도 새해 소원 띄워봐!';
   if (lastCardBlob && navigator.share && navigator.canShare) {
     try {
       const file = new File([lastCardBlob], '2027_sowon_card.png', { type: 'image/png' });
       if (navigator.canShare({ files: [file] })) {
         await navigator.share({
-          title: '🌅 2027 붉은 양의 해 · 첫 일출 소원터',
-          text: '2027 붉은 양의 해 첫 일출 보면서 소원 하나 띄웠어요 🌅',
-          url: location.href,
+          title: SHARE_TITLE,
+          text: cardText,
+          url: SHARE_URL,
           files: [file]
         });
         return;
@@ -1326,9 +1492,9 @@ document.getElementById('shareCardBtn').onclick = async () => {
   if (navigator.share) {
     try {
       await navigator.share({
-        title: '🌅 2027 붉은 양의 해 · 첫 일출 소원터',
-        text: '2027 붉은 양의 해 첫 일출 보면서 소원 하나 띄우자 🌅',
-        url: location.href
+        title: SHARE_TITLE,
+        text: cardText,
+        url: SHARE_URL
       });
       return;
     } catch (e) {}
@@ -1365,8 +1531,7 @@ document.getElementById('submitWishBtn').onclick = async () => {
     text,
     tier: selectedTier,
     prays: 1,
-    x: Math.round(14 + Math.random() * 64),
-    y: Math.round(10 + Math.random() * 44)
+    created_at: Date.now()
   };
   if (savedId) {
     if (serverWishes === null) serverWishes = [...SEED_WISHES];
@@ -1481,20 +1646,19 @@ document.getElementById('bellBtn').onclick = () => {
   showToast(currentSpot === 'temple' ? '🔔 맑은 범종 소리가 울립니다' : '🌊 새벽 바다 소리가 잔잔히 번집니다');
 };
 
+const SHARE_TITLE = '🌅 2027 붉은 양의 해 · 첫 일출 소원터';
+const SHARE_TEXT = '새해 첫 일출 보며 2027년 소원 한 줄 풍등에 띄워봐 🌅 불빛이 하나둘 모이는 소원터에서 함께 빌어줘도 좋고, 작은 복도 나눠도 좋아 💛';
+const SHARE_URL = 'https://sowon2027.pages.dev/';
+
 document.getElementById('shareBtn').onclick = async () => {
-  const url = window.location.href;
-  const shareData = {
-    title: '2027 붉은 양의 해 · 첫 일출 소원터',
-    text: '2027 붉은 양의 해 첫 일출 보면서 소원 하나 띄우자 🌅 소원도 빌고 작은 복도 나누러 와!',
-    url
-  };
+  const shareData = { title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL };
   if (navigator.share) {
     try { await navigator.share(shareData); return; } catch (e) {}
   }
   if (navigator.clipboard && navigator.clipboard.writeText) {
     try {
-      await navigator.clipboard.writeText(url);
-      showToast('📤 링크가 복사됐어요! 카톡에 붙여넣기 하세요');
+      await navigator.clipboard.writeText(SHARE_TEXT + '\n' + SHARE_URL);
+      showToast('📤 공유 문구가 복사됐어요! 카톡에 붙여넣기 하세요');
       return;
     } catch (e) {}
   }
@@ -1508,6 +1672,11 @@ renderSunrise(sunriseVal);
 renderLanterns();
 loadServerWishes();
 setInterval(loadServerWishes, 25000);
+// 웹폰트가 늦게 불러와져 글자 폭이 바뀌면 풍등 자리를 다시 잡는다
+if (document.fonts && document.fonts.ready) {
+  document.fonts.ready.then(() => layoutLanterns());
+}
+window.addEventListener('load', () => setTimeout(() => layoutLanterns(), 60));
 </script>
 </body>
 </html>
